@@ -177,13 +177,8 @@ class MainActivity : Activity() {
         showFolderResult(uri)
     }
 
-    private fun isInternalRvglFolder(documentId: String?): Boolean {
-        if (documentId == null) return false
-        val volume = documentId.substringBefore(':', "")
-        val path = documentId.substringAfter(':', "")
-        return volume.equals("primary", ignoreCase = true) &&
-            path.trimEnd('/').substringAfterLast('/').equals("RVGL", ignoreCase = true)
-    }
+    private fun isInternalRvglFolder(documentId: String?): Boolean =
+        GameDataValidator.isInternalRvglDocumentId(documentId)
 
     private fun showFolderResult(uri: Uri) {
         val result = inspectGameFolder(uri)
