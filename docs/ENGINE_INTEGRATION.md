@@ -4,10 +4,10 @@
 
 - Official Android project: https://gitlab.com/re-volt/rvgl-android
 - Public RVGL base repository: https://gitlab.com/re-volt/rvgl-base
-- RVGL Core Assets project: https://gitlab.com/re-volt/rvgl_core_assets
+- RVGL Core Assets project: https://gitlab.com/re-volt/rvgl_core_assets (the linked project README reports only 83 of 302 assets complete and states all rights reserved; do not treat it as a complete, freely redistributable asset pack)
 - RVGL documentation: https://re-volt.gitlab.io/rvgl-docs/os-specifics.html
 
-The RVGL developers have stated that the public project repositories include the Android packaging components and prebuilt Android native binaries, while the core RVGL source itself is not public. This means a compatible upstream runtime can be packaged only after its binary and Java bridge are verified as one matched release set.
+The RVGL developers have stated that the public project repositories include the Android packaging components and prebuilt Android native binaries, while the core RVGL source itself is not public. This means a compatible upstream runtime can be packaged only after its binary and Java bridge are verified as one matched release set. The public RVGL Core Assets README currently reports 83 of 302 assets complete and carries an all-rights-reserved notice, so it is not a complete drop-in replacement and is not assumed redistributable.
 
 ## Why this is a separate step
 
