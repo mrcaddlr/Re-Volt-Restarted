@@ -1,6 +1,7 @@
 package org.revolt.restarted
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -15,6 +16,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private val pageColor = Color.rgb(12, 16, 23)
@@ -71,24 +73,49 @@ class MainActivity : Activity() {
         dataCard.addView(dataStatus)
         dataCard.addView(gap(7))
         dataDetail = text(
-            "Choose the folder containing your own RVGL / Re-Volt files. Nothing is uploaded or bundled.",
+            "Choose the folder containing your RVGL / Re-Volt files. Nothing is uploaded or bundled.",
             14,
             textMuted,
             false
         )
         dataCard.addView(dataDetail)
         dataCard.addView(gap(14))
-        chooseButton = Button(this).apply {
-            text = "Choose game folder"
-            isAllCaps = false
-            textSize = 15f
-            setTextColor(Color.WHITE)
-            background = rounded(accentColor, 14)
-            setPadding(dp(18), dp(10), dp(18), dp(10))
-            setOnClickListener { chooseGameFolder() }
-        }
+        chooseButton = actionButton("Choose game folder") { chooseGameFolder() }
         dataCard.addView(chooseButton, matchWrap())
         content.addView(dataCard, matchWrap())
+
+        content.addView(gap(16))
+        val sourcesCard = card()
+        sourcesCard.addView(text("CONTENT SOURCES", 11, accentColor, true))
+        sourcesCard.addView(gap(8))
+        sourcesCard.addView(text("Get the files from Re-Volt I/O", 19, Color.WHITE, true))
+        sourcesCard.addView(gap(7))
+        sourcesCard.addView(text(
+            "These open the source-hosted downloads in your browser. After downloading, extract the archives into your selected game folder. The app does not rehost or bundle game files.",
+            14,
+            textMuted,
+            false
+        ))
+        sourcesCard.addView(gap(14))
+        sourcesCard.addView(actionButton("Download core game assets") {
+            openDownload(CORE_ASSETS_URL)
+        }, matchWrap())
+        sourcesCard.addView(gap(8))
+        sourcesCard.addView(actionButton("Download Dreamcast extras") {
+            openDownload(DREAMCAST_PACK_URL)
+        }, matchWrap())
+        sourcesCard.addView(gap(8))
+        sourcesCard.addView(actionButton("Download PSX soundtrack") {
+            openDownload(PSX_SOUNDTRACK_URL)
+        }, matchWrap())
+        sourcesCard.addView(gap(10))
+        sourcesCard.addView(text(
+            "The PSX soundtrack archive is about 160 MB. Keep enough free storage before downloading.",
+            12,
+            textMuted,
+            false
+        ))
+        content.addView(sourcesCard, matchWrap())
 
         content.addView(gap(20))
         content.addView(text("BUILD NOTES", 11, accentColor, true))
@@ -100,7 +127,7 @@ class MainActivity : Activity() {
         content.addView(text("03   Visual upgrades follow real-device profiling", 15, Color.WHITE, false))
         content.addView(gap(24))
         content.addView(text(
-            "This build is the setup shell, not a playable game yet. We won't fake a launch button while the native engine is missing.",
+            "This build is the setup shell, not a playable game yet. The native RVGL runtime still needs to be integrated before launch can be enabled.",
             12,
             textMuted,
             false
@@ -122,6 +149,14 @@ class MainActivity : Activity() {
             addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
         startActivityForResult(intent, REQUEST_GAME_FOLDER)
+    }
+
+    private fun openDownload(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, "No browser is available to open this download.", Toast.LENGTH_LONG).show()
+        }
     }
 
     @Deprecated("Handled for compatibility with the platform document picker")
@@ -193,7 +228,7 @@ class MainActivity : Activity() {
             if (missing.isEmpty()) {
                 FolderCheck(
                     true,
-                    "The expected game folders are present. The engine still needs to be integrated before this data can be used in-game.",
+                    "The expected game folders are present. The native engine still needs to be integrated before this data can be used in-game.",
                     emptyList()
                 )
             } else {
@@ -208,6 +243,16 @@ class MainActivity : Activity() {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(18), dp(18), dp(18), dp(18))
         background = rounded(cardColor, 20)
+    }
+
+    private fun actionButton(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 15f
+        setTextColor(Color.WHITE)
+        background = rounded(accentColor, 14)
+        setPadding(dp(18), dp(10), dp(18), dp(10))
+        setOnClickListener { onClick() }
     }
 
     private fun text(value: String, size: Int, color: Int, bold: Boolean) =
@@ -243,5 +288,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQUEST_GAME_FOLDER = 4102
         private const val KEY_GAME_FOLDER = "game_folder_uri"
+        private const val CORE_ASSETS_URL = "https://distribute.re-volt.io/packs/game_files.zip"
+        private const val DREAMCAST_PACK_URL = "https://distribute.re-volt.io/packs/rvgl_dcpack.zip"
+        private const val PSX_SOUNDTRACK_URL = "https://files.re-volt.io/soundtracks/rv_soundtrack_psx.7z"
     }
 }
