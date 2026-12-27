@@ -33,6 +33,26 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Inspect upstream RVGL Android packaging
+        continue-on-error: true
+        run: |
+          UPSTREAM="$RUNNER_TEMP/rvgl-android-upstream"
+          if ! git clone --depth 1 https://gitlab.com/re-volt/rvgl-android.git "$UPSTREAM"; then
+            echo "Could not fetch the public upstream project from this runner." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "### RVGL Android upstream snapshot" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: $(git -C "$UPSTREAM" rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Project files" >> "$GITHUB_STEP_SUMMARY"
+          find "$UPSTREAM" -maxdepth 5 -type f \\
+            ! -path '*/.git/*' -printf '%P\\n' | sort | head -250 >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Native libraries" >> "$GITHUB_STEP_SUMMARY"
+          find "$UPSTREAM" -type f -name '*.so' -printf '%P %s bytes\\n' | sort >> "$GITHUB_STEP_SUMMARY"
+          echo "#### Android build and entry-point references" >> "$GITHUB_STEP_SUMMARY"
+          grep -R -n -E 'applicationId|RVGLActivity|SDLActivity|libmain|compileSdk|targetSdk' \\
+            "$UPSTREAM" --include='*.gradle' --include='*.gradle.kts' \\
+            --include='AndroidManifest.xml' --include='*.java' --include='*.kt' \\
+            --exclude-dir=.git | head -160 >> "$GITHUB_STEP_SUMMARY" || true
       - name: Run unit tests
         run: gradle --no-daemon :app:testDebugUnitTest
 
