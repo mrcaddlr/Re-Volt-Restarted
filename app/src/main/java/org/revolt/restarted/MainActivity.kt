@@ -20,7 +20,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = background
         window.navigationBarColor = background
-        window.decorView.systemUiVisibility = 0
 
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -32,12 +31,7 @@ class MainActivity : Activity() {
         page.addView(space(18))
         page.addView(label("RE-VOLT\nRESTARTED", 34, Color.WHITE, true))
         page.addView(space(12))
-        page.addView(label(
-            "A new home for the original racing feel.",
-            16,
-            muted,
-            false
-        ))
+        page.addView(label("A new home for the original racing feel.", 16, muted, false))
         page.addView(space(28))
 
         val status = LinearLayout(this).apply {
@@ -67,7 +61,7 @@ class MainActivity : Activity() {
         page.addView(label("02   Select and validate your own game data", 15, Color.WHITE, false))
         page.addView(space(10))
         page.addView(label("03   Tune visuals and performance on real devices", 15, Color.WHITE, false))
-        page.addView(LinearLayout.LayoutParams(0, dp(1), 1f))
+        page.addView(android.view.View(this), LinearLayout.LayoutParams(0, 0, 1f))
         page.addView(space(24))
         page.addView(label(
             "No game data is bundled. Original handling comes first. Visual upgrades come after profiling.",
