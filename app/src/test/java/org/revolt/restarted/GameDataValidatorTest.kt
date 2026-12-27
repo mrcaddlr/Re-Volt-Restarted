@@ -1,6 +1,7 @@
 package org.revolt.restarted
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,5 +34,15 @@ class GameDataValidatorTest {
             listOf(" cars ", " levels ", " gfx ", " sfx ")
         )
         assertTrue(missing.isEmpty())
+    }
+
+    @Test
+    fun acceptsOnlyRvglAtInternalStorageRoot() {
+        assertTrue(GameDataValidator.isInternalRvglDocumentId("primary:RVGL"))
+        assertTrue(GameDataValidator.isInternalRvglDocumentId("primary:rvgl"))
+        assertFalse(GameDataValidator.isInternalRvglDocumentId("primary:Games/RVGL"))
+        assertFalse(GameDataValidator.isInternalRvglDocumentId("primary:"))
+        assertFalse(GameDataValidator.isInternalRvglDocumentId("1234-5678:RVGL"))
+        assertFalse(GameDataValidator.isInternalRvglDocumentId(null))
     }
 }
