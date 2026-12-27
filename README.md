@@ -30,6 +30,8 @@ gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
 The APK is written to `app/build/outputs/apk/debug/`.
 
+A signed release build is produced only when the persistent signing secrets are configured. See [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md). The workflow intentionally skips release signing rather than generating a different key on each run.
+
 ## Current app behavior
 
 1. Choose the root folder containing the RVGL game data.
