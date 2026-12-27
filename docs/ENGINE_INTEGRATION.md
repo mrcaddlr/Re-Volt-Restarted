@@ -4,9 +4,10 @@
 
 - Official Android project: https://gitlab.com/re-volt/rvgl-android
 - Public RVGL base repository: https://gitlab.com/re-volt/rvgl-base
+- RVGL Core Assets project: https://gitlab.com/re-volt/rvgl_core_assets
 - RVGL documentation: https://re-volt.gitlab.io/rvgl-docs/os-specifics.html
 
-The RVGL developers have stated that the public project repositories include the Android packaging components and prebuilt Android native binaries, while the core RVGL source itself is not public. This means a compatible upstream runtime can be packaged without rebuilding the closed core, but the binary and Java bridge must be treated as one matched release set.
+The RVGL developers have stated that the public project repositories include the Android packaging components and prebuilt Android native binaries, while the core RVGL source itself is not public. This means a compatible upstream runtime can be packaged only after its binary and Java bridge are verified as one matched release set.
 
 ## Why this is a separate step
 
@@ -35,9 +36,11 @@ The integration commit must record:
 
 ## Game data
 
-The Android RVGL build requires game data and does not include the original game data in its minimal APK. The project app currently stores a user-selected folder URI and checks for the expected top-level directories (`cars`, `levels`, `gfx`, `sfx`). This is a preliminary sanity check, not proof that every required asset is present.
+The Android RVGL build requires game data and does not include the original game data in its minimal APK. The app currently provides browser shortcuts to the archives published by Re-Volt I/O. Those shortcuts are external links, not an in-app downloader. The user is responsible for reviewing the source site's terms and the rights applicable to the files before using them.
 
-Re-Volt game data is not part of this repository. The app must not download, bundle, or redistribute copyrighted game assets.
+The Dreamcast pack is optional. The PSX soundtrack is a separate OGG archive and is not required to validate the base game-data directory structure. Re-Volt I/O's download page describes its game-file downloads as a preservation effort; it does not grant this project rights to mirror or redistribute those files.
+
+The app does not fetch, host, bundle, or upload game data. It currently stores a user-selected folder URI and checks for the expected top-level directories (`cars`, `levels`, `gfx`, `sfx`). This is a preliminary sanity check, not proof that every required asset is present.
 
 ## Android storage compatibility
 
