@@ -1,0 +1,14 @@
+# Gradle / Android Studio
+.gradle/
+.idea/
+local.properties
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material and local credentials
+*.jks
+*.keystore
+keystore.properties
+.env
