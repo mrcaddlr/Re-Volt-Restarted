@@ -4,33 +4,48 @@ An Android-focused RVGL project. The goal is to preserve Re-Volt's original hand
 
 ## Project status
 
-**Foundation stage.** This repository currently contains the Android project shell and CI build. It is not yet a playable game.
+**Android setup shell: implemented. Playable engine: not integrated yet.**
 
-RVGL is the selected engine foundation because it is the established cross-platform Re-Volt implementation and already supports Android. Its core engine source is not publicly available, so this project must integrate a compatible, legally redistributable RVGL Android runtime rather than pretending the engine can be rebuilt from source.
+The app now has a native Android setup screen, persistent game-folder selection through Android's Storage Access Framework, and a basic game-data directory check. It deliberately does not show a fake Play button while the native engine is absent.
+
+RVGL is the selected engine foundation because it is the established cross-platform Re-Volt implementation and already supports Android. Its core engine source is not publicly available. The official Android project files are public at [re-volt/rvgl-android](https://gitlab.com/re-volt/rvgl-android), and the [RVGL Base Repository](https://gitlab.com/re-volt/rvgl-base) provides public development components. A compatible prebuilt native engine library is still required.
 
 ## Principles
 
 - Preserve original driving physics. Any changes must be measured against a reference build, not guessed.
-- Keep original game data out of this repository and APK. Users provide their own legally obtained game data.
+- Keep original game data out of this repository and APK. Users select their own legally obtained game data.
 - Target modern 64-bit Android first (`arm64-v8a`).
 - Prioritize stable frame pacing, sensible memory use, and scalable graphics settings.
 - Keep release signing stable. The release keystore must live in GitHub Actions secrets, never in source control.
 
 ## Build
 
-The debug Android shell is built by GitHub Actions on pushes and pull requests.
+GitHub Actions runs the game-data validation unit tests and builds a debug APK on pushes and pull requests to `main`.
 
-The playable engine package is a separate integration milestone. Do not add a random or mismatched `libmain.so`: RVGL's SDL/JNI glue and native library must come from a compatible release set.
+To build locally, open this repository in Android Studio or run:
+
+```sh
+gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/`.
+
+## Current app behavior
+
+1. Choose the root folder containing the RVGL game data.
+2. The app persists the folder permission and checks for the expected `cars`, `levels`, `gfx`, and `sfx` directories.
+3. The app clearly reports that engine integration is still pending.
+
+No game data is copied to a server or included in the APK.
 
 ## Roadmap
 
-1. Establish Android build and release automation.
-2. Integrate a compatible RVGL Android runtime and its required SDL/native dependencies.
-3. Add first-run game-data selection and validation without bundling proprietary game assets.
-4. Verify original handling against a reference build.
-5. Profile on real devices, then introduce optional visual improvements with quality/performance presets.
-6. Add controller support, touch-control customization, and foldable/tablet layouts.
+1. Integrate the official Android project files with a matching, permitted RVGL native runtime and SDL/JNI bridge.
+2. Add robust first-run game-data verification and engine launch.
+3. Verify original handling against a reference build.
+4. Profile on real devices, then introduce optional visual improvements with quality/performance presets.
+5. Add controller support, touch-control customization, and foldable/tablet layouts.
 
 ## Licensing and attribution
 
-RVGL and its dependencies retain their respective licenses. Re-Volt game data, models, textures, audio, and trademarks are not included here. Their rights remain with their respective owners. See `docs/ENGINE_INTEGRATION.md` before adding third-party runtime files.
+RVGL and its dependencies retain their respective licenses. Re-Volt game data, models, textures, audio, and trademarks are not included here. Their rights remain with their respective owners. See [docs/ENGINE_INTEGRATION.md](docs/ENGINE_INTEGRATION.md) before adding third-party runtime files.
