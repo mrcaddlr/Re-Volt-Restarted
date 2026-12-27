@@ -25,7 +25,6 @@ class MainActivity : Activity() {
 
     private lateinit var dataStatus: TextView
     private lateinit var dataDetail: TextView
-    private lateinit var engineStatus: TextView
     private lateinit var chooseButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,8 +53,7 @@ class MainActivity : Activity() {
         val engineCard = card()
         engineCard.addView(text("ENGINE", 11, accentColor, true))
         engineCard.addView(gap(8))
-        engineStatus = text("RVGL runtime not connected", 19, Color.WHITE, true)
-        engineCard.addView(engineStatus)
+        engineCard.addView(text("RVGL runtime not connected", 19, Color.WHITE, true))
         engineCard.addView(gap(7))
         engineCard.addView(text(
             "The Android interface is ready for the matching RVGL engine package. The game will stay unavailable until that native runtime is present.",
@@ -174,8 +172,10 @@ class MainActivity : Activity() {
             val names = mutableSetOf<String>()
             contentResolver.query(
                 childrenUri,
-                arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                    DocumentsContract.Document.COLUMN_MIME_TYPE),
+                arrayOf(
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE
+                ),
                 null,
                 null,
                 null
@@ -185,14 +185,17 @@ class MainActivity : Activity() {
                 while (cursor.moveToNext()) {
                     if (nameColumn >= 0 && typeColumn >= 0 &&
                         cursor.getString(typeColumn) == DocumentsContract.Document.MIME_TYPE_DIR) {
-                        names.add(cursor.getString(nameColumn).lowercase())
+                        cursor.getString(nameColumn)?.let(names::add)
                     }
                 }
             }
-            val required = listOf("cars", "levels", "gfx", "sfx")
-            val missing = required.filterNot(names::contains)
+            val missing = GameDataValidator.missingRequiredDirectories(names)
             if (missing.isEmpty()) {
-                FolderCheck(true, "The expected game folders are present. The engine still needs to be integrated before this data can be used in-game.", emptyList())
+                FolderCheck(
+                    true,
+                    "The expected game folders are present. The engine still needs to be integrated before this data can be used in-game.",
+                    emptyList()
+                )
             } else {
                 FolderCheck(false, "This doesn't look like a complete RVGL game-data root.", missing)
             }
